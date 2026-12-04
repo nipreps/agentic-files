@@ -18,8 +18,11 @@ Drop envs nothing runs (e.g. `build`/`publish` envs when CI builds with
 ## Pre-release tests
 
 tox + tox-uv `py3XX-pre` envs, one per supported minor plus the next
-in-development one where it has wheels, installing from the
-scientific-python nightly-wheel index. They run in a weekly
+in-development one, installing from the scientific-python nightly-wheel
+index. Add the in-development Python only once it reaches beta, unless every
+runtime dependency is pure Python. Reason: numpy builds nightly wheels for a
+new Python only from its beta, so an alpha env builds numpy from source, if
+it resolves at all. They run in a weekly
 `prerelease.yml` (+ `workflow_dispatch`, + push to `ci/prerelease`) that
 opens an issue on failure; workflow details in `ci.md`.
 
