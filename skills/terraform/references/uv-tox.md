@@ -119,6 +119,11 @@ document it (pre-commit-ci/issues#249).
 
 uv locks are platform-independent, so no lock action is needed.
 
+The hook updates `uv.lock` in the commit that edits the manifest, so lock
+changes from manifest edits go in that commit. `datalad run` records only
+lock changes no edit prompts: `datalad run "uv lock --upgrade"`, each its
+own commit.
+
 ## Upgrades
 
 One Dependabot `uv` entry, quarterly, with one group covering all updates.

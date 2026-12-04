@@ -17,8 +17,10 @@ Planning and execution come later, in the user's own workflow.
 NiPreps assumptions, true of most targets: GitHub Actions for tests, often
 CircleCI for heavier tests on the Docker image; TemplateFlow templates and
 datalad-hosted test data fetched at test time; `linux-64` only; conda tools
-(FSL, ANTs, AFNI, Workbench) from the FSL channel and conda-forge; every
-lockfile change is its own commit recorded with `datalad run`; bot identity
+(FSL, ANTs, AFNI, Workbench) from the FSL channel and conda-forge; a
+lockfile change that no pre-commit hook makes (`pixi lock`,
+`uv lock --upgrade`) is its own commit recorded with `datalad run`, while
+the `uv-lock` hook's changes go in the commit that prompts them; bot identity
 `nipreps[bot]` / `bot@nipreps.org`. Related repos (e.g. nipy/nitransforms)
 follow the same practice.
 
