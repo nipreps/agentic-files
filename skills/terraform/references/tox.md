@@ -72,6 +72,13 @@ Carry the repo's existing `pass_env` and test `set_env` (e.g.
 `FSLOUTPUTTYPE`) over. `commands_pre` is there only for TemplateFlow users
 (`ci.md`).
 
+**Where tox runs on Windows** (a Windows job in the test or pre-release
+workflow), `pass_env` adds `getpass.getuser()`'s sources, `LOGNAME`, `USER`,
+`LNAME` and `USERNAME`, under a comment saying so (exemplar: nireports
+`tox.ini`). Reason: tox passes none of them (4.67.19 passes `USERPROFILE`,
+not `USERNAME`), and Windows has no `pwd` fallback, so `getuser()` raises
+`OSError`.
+
 **Pitfall: tox `dependency_groups` with `pip_pre`.** Check that the
 pre-release flag reaches the group's installs (`tox run --notest -e
 py3XX-pre`, then the installed versions), not only the package's own
