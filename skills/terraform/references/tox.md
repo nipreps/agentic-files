@@ -72,6 +72,13 @@ Carry the repo's existing `pass_env` and test `set_env` (e.g.
 `FSLOUTPUTTYPE`) over. `commands_pre` is there only for TemplateFlow users
 (`ci.md`).
 
+**Where tox runs on Windows** (a Windows job in the test or pre-release
+workflow), `pass_env` adds `getpass.getuser()`'s sources, `LOGNAME`, `USER`,
+`LNAME` and `USERNAME`, under a comment saying so (exemplar: nireports
+`tox.ini`). Reason: tox passes none of them (4.67.19 passes `USERPROFILE`,
+not `USERNAME`), and Windows has no `pwd` fallback, so `getuser()` raises
+`OSError`.
+
 **Pitfall: tox `dependency_groups` with `pip_pre`.** Check that the
 pre-release flag reaches the group's installs (`tox run --notest -e
 py3XX-pre`, then the installed versions), not only the package's own
@@ -80,6 +87,7 @@ dependencies. Fix if it doesn't: `UV_PRERELEASE = "allow"` in `set_env`.
 **Pitfall: old pytest and coverage crash on nested TOML arrays.** Releases
 that parse `pyproject.toml` with the `toml` library fail on nested arrays,
 such as `[tool.tox]` `commands`. `min` installs them and breaks once
-`[tool.tox]` lands, though it passed before. Fix: `pytest >= 7.1`,
-`coverage[toml] >= 6.0` in the test group; rerun `min` after every
-`pyproject.toml` change, not only dependency changes.
+`[tool.tox]` lands, though it passed before (pytest < 7.1, coverage < 6.0).
+Fix: the development-tool floors (`python-and-dependencies.md`) are far
+newer; rerun `min` after every `pyproject.toml` change, not only dependency
+changes.
