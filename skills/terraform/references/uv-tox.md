@@ -17,6 +17,20 @@ snippets here.
 - Only `min` is unlocked: `uv-venv-runner` with `lowest-direct`
   resolution, on the oldest Python. Reason: it tests the floors, which the
   lock doesn't hold.
+- **`min` names the runtime dependencies in `deps`** (refs to
+  `project.dependencies` and each extra it installs). Reason: tox-uv
+  installs the groups and the package in separate `uv pip install` calls,
+  so a group dependency's own dependencies resolve to their newest
+  versions, and the package's floors are already met when its call runs.
+  Checked 2026-12-04 on nipost: without `deps`, nilearn's floor pulled in
+  numpy 2.5.5 and scipy 1.18.1; with it, numpy 2.2.0 and scipy 1.15.0, the
+  floors. A package without runtime dependencies needs no `deps`.
+- Every env that isn't `py3XX` (`dev`, `min`, `docs`, `typecheck`, …) sets
+  `base_python`. Reason: without it, the env runs on tox's own Python,
+  which can be below `requires-python`.
+- Free-threaded coverage the repo already has (`py3XXt` envs) becomes one
+  `dev-t` env on `dev`'s free-threaded build, with `PYTHONGIL=0` in
+  `set_env`. Add none where the repo has none.
 - `py3XX`: one per minor strictly between `min` and `dev`. `min` and `dev`
   already cover the oldest and newest.
 - `py3XX-pre` (`tox.md`) use `uv-venv-runner` too: they resolve fresh from
@@ -39,11 +53,19 @@ snippets here.
 The snippet's runners were checked with tox 4.67 (`tox c -k runner`, then
 `tox run --notest`): `dev` and `py312` run `uv sync --locked`, while `min`
 and the `pre` envs run `uv pip install --prerelease allow`; `tox l` lists the
-`pre` envs outside `env_list`.
+`pre` envs outside `env_list`. Checked 2026-12-04 with tox 4.67.19 and
+tox-uv 1.37.10: `min`'s `deps` (above); with `else = ""`, a caller's
+`UV_INDEX` was blanked (tox-uv passes `UV_*` through), and
+`"{env:UV_INDEX:}"` keeps it.
+
+**Pitfall: `runner` can't come from another env's config.**
+`{ replace = "ref", env = "min", key = "runner" }` fails ("failed to load
+… runner") because tox reads the runner before env configs exist. Fix: a
+literal, or `{ replace = "ref", of = ["tool", "tox", "env", "min", "runner"] }`.
 
 ```toml
 [tool.tox]
-requires = ["tox>=4.42", "tox-uv"]  # 4.42: factor conditions below
+requires = ["tox>=4.42", "tox-uv>=1.37.10"]  # 4.42: factor conditions; tox-uv: the version checked
 env_list = ["dev", "min", "py312", "py313"]
 # One per supported minor plus the next (tox.md); run with `tox run -m pre`
 labels = { pre = ["py311-pre", "py312-pre", "py313-pre", "py314-pre", "py315-pre"] }
@@ -56,18 +78,21 @@ commands = [["pytest", { replace = "posargs", extend = true }]]
 pip_pre = { replace = "if", condition = "factor.pre", then = true, else = false }
 
 [tool.tox.env_run_base.set_env]
-UV_INDEX = { replace = "if", condition = "factor.pre", then = "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple", else = "" }
-UV_INDEX_STRATEGY = { replace = "if", condition = "factor.pre", then = "unsafe-best-match", else = "first-index" }  # uv rejects ""
+UV_INDEX = { replace = "if", condition = "factor.pre", then = "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple", else = "{env:UV_INDEX:}" }
+UV_INDEX_STRATEGY = { replace = "if", condition = "factor.pre", then = "unsafe-best-match", else = "{env:UV_INDEX_STRATEGY:first-index}" }  # uv rejects ""
 
 [tool.tox.env.dev]
-base_python = ["py314"]  # newest supported minor
+base_python = ["py314"]  # newest minor with wheels (python-and-dependencies.md)
 
 [tool.tox.env.min]
 runner = "uv-venv-runner"
 base_python = ["py311"]  # oldest supported minor
 uv_resolution = "lowest-direct"
+# Floors the runtime dependencies; add a ref per extra the env installs
+deps = [{ replace = "ref", of = ["project", "dependencies"], extend = true }]
 
 [tool.tox.env.docs]
+base_python = ["py314"]
 dependency_groups = ["doc"]
 commands = [["sphinx-build", "-W", "docs", "docs/_build/html"]]
 ```
@@ -93,6 +118,11 @@ allowed at runtime ... you can utilize `ci: skip`"); pre-commit.ci does not
 document it (pre-commit-ci/issues#249).
 
 uv locks are platform-independent, so no lock action is needed.
+
+The hook updates `uv.lock` in the commit that edits the manifest, so lock
+changes from manifest edits go in that commit. `datalad run` records only
+lock changes no edit prompts: `datalad run "uv lock --upgrade"`, each its
+own commit.
 
 ## Upgrades
 
@@ -160,5 +190,5 @@ jobs:
       - run: tox run -e ${{ matrix.env }}
 ```
 
-The `py3XX-pre` envs, where there are any, run in `prerelease.yml` with
-`tox run -m pre`, not in this matrix (`ci.md`).
+The `py3XX-pre` envs, where there are any, run in `prerelease.yml`, not in
+this matrix, in the same layout as the test jobs (`ci.md`).

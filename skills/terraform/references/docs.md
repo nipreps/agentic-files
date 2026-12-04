@@ -61,6 +61,8 @@ CONTRIBUTING, install docs, README and badges (renamed workflows).
 Development setup shows the new commands (`pixi run -e dev test` or
 `tox run -e dev`, the docs build, `pre-commit install`); tox described as
 pre-release only on the pixi track; a pip alternative uses
-`pip install -e . --group test`. Leave the changelog; it is written at
-release. Update existing docs only: where a repo documents no development
-setup, don't add one here.
+`pip install -e . --group test`. Where the repo adds a changelog fragment
+per change (scriv `changelog.d/`, towncrier `newsfragments/`), add one in
+its categories (a Python drop, the infrastructure change); otherwise leave
+the changelog, which is written at release. Update existing docs only:
+where a repo documents no development setup, don't add one here.

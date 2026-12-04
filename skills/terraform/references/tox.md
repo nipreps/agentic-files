@@ -15,13 +15,28 @@ and core settings such as `skip_missing_interpreters` and env `labels`.
 Drop envs nothing runs (e.g. `build`/`publish` envs when CI builds with
 `pipx run build`), after checking CI, docs and the Makefile.
 
+- **Test splits stay as the repo has them** (unit/integration, fast/slow,
+  by marker, `-k` or path), on the envs that run them today: nipost's
+  integration tests on `dev` and `min` became `dev-integration` and
+  `min-integration`.
+- **tox-gh-actions goes**, with its `[gh-actions]` mapping. CI names each
+  env (`tox run -e`, `ci.md`).
+
 ## Pre-release tests
 
 tox + tox-uv `py3XX-pre` envs, one per supported minor plus the next
-in-development one where it has wheels, installing from the
-scientific-python nightly-wheel index. They run in a weekly
+in-development one, installing from the scientific-python nightly-wheel
+index. Add the in-development Python only once it reaches beta, unless every
+runtime dependency is pure Python. Reason: numpy builds nightly wheels for a
+new Python only from its beta, so an alpha env builds numpy from source, if
+it resolves at all. They run in a weekly
 `prerelease.yml` (+ `workflow_dispatch`, + push to `ci/prerelease`) that
 opens an issue on failure; workflow details in `ci.md`.
+
+The `pre` envs cover the test splits the locked envs run. A split that runs
+only on some locked envs gets one `pre` env on `dev`'s Python (nipost:
+`py314-pre-integration` beside `dev-integration`). Reason: an upcoming
+release can break the slow tests alone.
 
 Reason: these must resolve fresh every run. On the pixi track, pixi cannot
 leave an environment out of `pixi.lock`, and `pixi lock --check` fails when

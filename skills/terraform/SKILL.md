@@ -17,8 +17,10 @@ Planning and execution come later, in the user's own workflow.
 NiPreps assumptions, true of most targets: GitHub Actions for tests, often
 CircleCI for heavier tests on the Docker image; TemplateFlow templates and
 datalad-hosted test data fetched at test time; `linux-64` only; conda tools
-(FSL, ANTs, AFNI, Workbench) from the FSL channel and conda-forge; every
-lockfile change is its own commit recorded with `datalad run`; bot identity
+(FSL, ANTs, AFNI, Workbench) from the FSL channel and conda-forge; a
+lockfile change that no pre-commit hook makes (`pixi lock`,
+`uv lock --upgrade`) is its own commit recorded with `datalad run`, while
+the `uv-lock` hook's changes go in the commit that prompts them; bot identity
 `nipreps[bot]` / `bot@nipreps.org`. Related repos (e.g. nipy/nitransforms)
 follow the same practice.
 
@@ -40,8 +42,9 @@ lockfiles. Say so and stop.
    answer changes what gets built, one at a time. Where you cannot ask, list
    them under "Open questions" and continue with your default, marked
    _(my call)_. Never ask what the survey, a lookup or a rule in the
-   references settles; a check the builder runs (does `dev` resolve on the
-   newest Python, does an image import) goes under "Left to the builder".
+   references settles; a check only the builder can run (does an image
+   import, do newly enabled tests pass) goes under "Left to the builder",
+   with what changes for each outcome.
    Where a reference changes what the repo does today (e.g. turns off
    pre-commit.ci autofix), state the change and its reason in the goal; it
    is not a question. Before finishing, test each open question: if a
@@ -60,9 +63,9 @@ it to the target repo unasked. If nothing says, ask.
 | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- |
 | Conda-only needs: `env.yml`, existing `[tool.pixi]`, micromamba in Dockerfiles, tool binaries (FSL, ANTs, AFNI, Workbench, …)                                                                                                           | track                       |
 | Every pixi version reference (workflows, Dockerfile image tag, RTD config) and any mismatch                                                                                                                                             | pixi version                |
-| `requires-python` (or `python_requires` in `setup.cfg`/`setup.py`), classifiers, CI Python matrix                                                                                                                                       | Python support              |
+| `requires-python` (or `python_requires` in `setup.cfg`/`setup.py`), classifiers, CI Python matrix; compiled dependencies' wheels on the newest Python                                                                                   | Python support              |
 | Dependency floors, pins (`project.dependencies`, or `install_requires`/`extras_require` in `setup.cfg`/`setup.py`); each extra, its packages and who installs it (install docs, CI, Dockerfiles, consumers); consumers pinning git refs | floors, groups, merge order |
-| tox config and envs, wherever it lives: `tox.ini`, `setup.cfg` (`[tox:tox]`, `[testenv]`), `pyproject.toml` (`[tool.tox]`, `legacy_tox_ini`); which envs anything uses                                                                  | tox                         |
+| tox config and envs, wherever it lives: `tox.ini`, `setup.cfg` (`[tox:tox]`, `[testenv]`), `pyproject.toml` (`[tool.tox]`, `legacy_tox_ini`); which envs anything uses; test splits, free-threaded envs, tox-gh-actions                 | tox                         |
 | Workflows, CircleCI, schedules, pre-release jobs, lint jobs, action pinning, zizmor, Dependabot                                                                                                                                         | CI                          |
 | Docs host and where it builds; `docs/requirements.txt`                                                                                                                                                                                  | docs                        |
 | How Docker installs the package, which env, wrappers that hard-code container paths                                                                                                                                                     | Docker                      |
@@ -131,8 +134,8 @@ Never write these from memory or copy them from an exemplar.
 | pixi version                     | `gh api repos/nipreps/pixi-lock-action/tags` → highest version tag; then the default `pixi-version` input of `check/action.yml` at that tag. Tags, not releases: a tag can have no release (1.0.0 has none). Without `gh` auth: `git ls-remote --tags https://github.com/nipreps/pixi-lock-action`, then `https://raw.githubusercontent.com/nipreps/pixi-lock-action/<tag>/check/action.yml`. |
 | `pixi-lock-action` tag and SHA   | the same tags call; the design records the tag and no SHA (not even as provenance); `gha-update` pins it at execution                                                                                                                                                                                                                                                                         |
 | Supported Pythons, SPEC 0 floors | <https://devguide.python.org/versions/> and <https://scientific-python.org/specs/spec-0000/>, against today's date                                                                                                                                                                                                                                                                            |
-| Action SHAs                      | `uvx gha-update` at execution time; the design says so and records no SHAs                                                                                                                                                                                                                                                                                                                    |
-| Hook revs                        | `pre-commit autoupdate --freeze` at execution time                                                                                                                                                                                                                                                                                                                                            |
+| Action SHAs                      | `uvx gha-update` at execution time, first on every kept workflow (`ci.md`); the design says so and records no SHAs                                                                                                                                                                                                                                                                            |
+| Hook revs                        | `pre-commit autoupdate --freeze` at execution time, first on an existing config (`style.md`)                                                                                                                                                                                                                                                                                                  |
 
 **If a lookup fails** (no network, or `gh` unauthenticated and its fallback
 fails), write the value as "unverified: run `<lookup>`" and go on. Never substitute a remembered value.
@@ -219,6 +222,9 @@ being dropped, default-branch renames. "None" if none.>
 
 ## Left to the builder
 
+<Each check, and what changes for each outcome: "if <check> fails,
+<what changes, including the env list, CI matrix and this design>".>
+
 ## Open questions
 
 <Only if some could not be asked.>
@@ -248,8 +254,9 @@ report; never weaken the lock to pass":
 - `min` and `dev` tests pass, with the same pass/fail set as the base.
 - Docs build without new warnings.
 - `pre-commit run --all-files` passes.
-- `tox c` parses every tox env (including the pre-release envs, where the
-  package has runtime dependencies).
+- `tox c` parses every tox env, and `tox c -m pre` the pre-release envs
+  (where the package has runtime dependencies; on uv+tox they are only in the
+  `pre` label).
 - Lock check passes: `pixi lock --check` or `uv lock --check`.
 - Docker build, and tool `--version` checks in the image, where a container
   runtime exists.

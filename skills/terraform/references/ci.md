@@ -24,7 +24,8 @@ Reason: it already runs every env on every OS the repo tests, and a per-env
 matrix would multiply jobs (OS × env) without adding coverage. These jobs
 run a bare `tox run`, so the `py3XX-pre` envs stay out of `env_list`, in the
 `pre` label (`uv-tox.md`); otherwise every PR would test nightly wheels on
-every OS.
+every OS. Drop tox-gh-actions (`tox.md`): a matrix names each env with
+`tox run -e`.
 
 ## Scheduled test runs
 
@@ -43,12 +44,18 @@ Drop a scheduled (cron) run of the test envs, on both tracks:
 Only where the package has runtime dependencies (`tox.md`).
 `prerelease.yml` (the decision is in `tox.md`): `schedule` weekly,
 `workflow_dispatch`, push to `ci/prerelease`; `setup-uv`,
-`uv tool install --with tox-uv tox`. pixi track: a matrix of the
-`py3XX-pre` envs (they are the `env_list`), `tox run -e <env>`. uv+tox
-track: the envs are only in the `pre` label, so one job runs
-`tox run -m pre`; to keep a per-env matrix instead, give each env its own
-`[tool.tox.env.<env>]` table (empty is enough), since tox refuses `-e` for
-an env named only in a label.
+`uv tool install --with tox-uv tox`. Its layout follows the test
+workflow's:
+
+- **Per-env matrix** (the pixi track; uv+tox where tests run one job per
+  env): a matrix of the `py3XX-pre` envs, `tox run -e <env>`. On uv+tox the
+  envs are only in the `pre` label, so each needs its own
+  `[tool.tox.env.<env>]` table (empty is enough); tox refuses `-e` for an
+  env named only in a label.
+- **One job per OS running the whole `env_list`** (uv+tox): one job runs
+  `tox run -m pre`. Reason: a suite fast enough to run every locked env in
+  one job is fast enough to run every `pre` env in one.
+
 On any failure it opens or updates an issue from `.github/workflow_failure.md`
 (e.g. `JasonEtco/create-an-issue`), so the job needs `issues: write`.
 Scheduled runs notify only the workflow's author otherwise. Replace inline
@@ -90,10 +97,13 @@ image whose interface is unchanged needs nothing else.
 
 ## Action pins
 
-Every new or changed `uses:` line is pinned to a SHA with a `# vX` comment
-by `uvx gha-update` at execution time. Keep its changes to lines the work
-touches; revert the rest. Reason: it rewrites every `uses:` line, and
-unrelated pin bumps don't belong in this change. The design records no
+The plan's first commits refresh every pin: `uvx gha-update` on every
+workflow the design doesn't delete, then `pre-commit autoupdate --freeze`
+on an existing `.pre-commit-config.yaml` (`style.md`). Each is its own
+commit, before any other change. New `uses:` lines added later get pinned
+by `gha-update` too, with a `# vX` comment. Reason: zizmor flags
+known-vulnerable pins on lines the work never touches, and refreshing
+first keeps the bumps out of the functional commits. The design records no
 SHAs.
 
 ## zizmor and Dependabot
