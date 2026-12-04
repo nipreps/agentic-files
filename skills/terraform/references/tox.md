@@ -80,6 +80,7 @@ dependencies. Fix if it doesn't: `UV_PRERELEASE = "allow"` in `set_env`.
 **Pitfall: old pytest and coverage crash on nested TOML arrays.** Releases
 that parse `pyproject.toml` with the `toml` library fail on nested arrays,
 such as `[tool.tox]` `commands`. `min` installs them and breaks once
-`[tool.tox]` lands, though it passed before. Fix: `pytest >= 7.1`,
-`coverage[toml] >= 6.0` in the test group; rerun `min` after every
-`pyproject.toml` change, not only dependency changes.
+`[tool.tox]` lands, though it passed before (pytest < 7.1, coverage < 6.0).
+Fix: the development-tool floors (`python-and-dependencies.md`) are far
+newer; rerun `min` after every `pyproject.toml` change, not only dependency
+changes.

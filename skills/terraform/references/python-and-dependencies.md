@@ -47,6 +47,16 @@ Classify the project, then take its row:
   of today: the oldest release whose support window has not ended on today's
   date. Not the quarter's drop list, which names releases weeks before their
   windows end. Raise any lower floor; keep a higher one.
+- **Development tools** (pytest and its plugins, coverage, mypy, sphinx:
+  what the dependency groups install to test, type-check or build docs)
+  get their newest release that supports the `requires-python` floor
+  (lookup in `SKILL.md`). Reason: `min` tests the package's floors, not its
+  tools'; a tool only has to run on every supported Python, and old ones
+  break on new config (`tox.md`, nested TOML arrays).
+- **Exception: packages a group installs to test compatibility with**,
+  though the package doesn't depend on them (nilearn, templateflow). They
+  follow the runtime rules: SPEC 0 for core scientific packages; other
+  floors stay.
 - **Other floors stay**, raised only where `min` cannot resolve or run them,
   and then to the lowest version that works. Reason: a floor is a promise
   `min` tests; raising it without cause drops users for nothing.
