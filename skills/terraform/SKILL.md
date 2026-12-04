@@ -45,8 +45,8 @@ lockfiles. Say so and stop.
    references settles; a check only the builder can run (does an image
    import, do newly enabled tests pass) goes under "Left to the builder",
    with what changes for each outcome.
-   Where a reference changes what the repo does today (e.g. turns off
-   pre-commit.ci autofix), state the change and its reason in the goal; it
+   Where a reference changes what the repo does today (e.g. drops a
+   scheduled test run), state the change and its reason in the goal; it
    is not a question. Before finishing, test each open question: if a
    reference states the answer (an env's role, which env a stage or image
    uses), delete it and state the change in the goal. Today's state wins
