@@ -3,7 +3,9 @@
 ## Hooks
 
 pre-commit, `.pre-commit-config.yaml`, revs frozen by
-`pre-commit autoupdate --freeze` at execution time:
+`pre-commit autoupdate --freeze` at execution time. An existing config's
+revs are refreshed in one of the plan's first commits (`ci.md`, Action
+pins), before hooks are added:
 
 - `pre-commit-hooks`: non-rewriting checks only (`check-yaml`,
   `check-toml`, `check-added-large-files` excluding `pixi.lock`), plus any

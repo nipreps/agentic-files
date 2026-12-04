@@ -97,10 +97,13 @@ image whose interface is unchanged needs nothing else.
 
 ## Action pins
 
-Every new or changed `uses:` line is pinned to a SHA with a `# vX` comment
-by `uvx gha-update` at execution time. Keep its changes to lines the work
-touches; revert the rest. Reason: it rewrites every `uses:` line, and
-unrelated pin bumps don't belong in this change. The design records no
+The plan's first commits refresh every pin: `uvx gha-update` on every
+workflow the design doesn't delete, then `pre-commit autoupdate --freeze`
+on an existing `.pre-commit-config.yaml` (`style.md`). Each is its own
+commit, before any other change. New `uses:` lines added later get pinned
+by `gha-update` too, with a `# vX` comment. Reason: zizmor flags
+known-vulnerable pins on lines the work never touches, and refreshing
+first keeps the bumps out of the functional commits. The design records no
 SHAs.
 
 ## zizmor and Dependabot
