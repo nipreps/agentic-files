@@ -42,8 +42,9 @@ lockfiles. Say so and stop.
    answer changes what gets built, one at a time. Where you cannot ask, list
    them under "Open questions" and continue with your default, marked
    _(my call)_. Never ask what the survey, a lookup or a rule in the
-   references settles; a check the builder runs (does `dev` resolve on the
-   newest Python, does an image import) goes under "Left to the builder".
+   references settles; a check only the builder can run (does an image
+   import, do newly enabled tests pass) goes under "Left to the builder",
+   with what changes for each outcome.
    Where a reference changes what the repo does today (e.g. turns off
    pre-commit.ci autofix), state the change and its reason in the goal; it
    is not a question. Before finishing, test each open question: if a
@@ -221,6 +222,9 @@ being dropped, default-branch renames. "None" if none.>
 
 ## Left to the builder
 
+<Each check, and what changes for each outcome: "if <check> fails,
+<what changes, including the env list, CI matrix and this design>".>
+
 ## Open questions
 
 <Only if some could not be asked.>
@@ -250,8 +254,9 @@ report; never weaken the lock to pass":
 - `min` and `dev` tests pass, with the same pass/fail set as the base.
 - Docs build without new warnings.
 - `pre-commit run --all-files` passes.
-- `tox c` parses every tox env (including the pre-release envs, where the
-  package has runtime dependencies).
+- `tox c` parses every tox env, and `tox c -m pre` the pre-release envs
+  (where the package has runtime dependencies; on uv+tox they are only in the
+  `pre` label).
 - Lock check passes: `pixi lock --check` or `uv lock --check`.
 - Docker build, and tool `--version` checks in the image, where a container
   runtime exists.
