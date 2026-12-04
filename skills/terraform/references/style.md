@@ -45,7 +45,7 @@ pre-commit.ci, with a `ci:` block:
 
 ```yaml
 ci:
-  autoupdate_schedule: monthly
+  autoupdate_schedule: quarterly
   autoupdate_commit_message: "chore: update pre-commit hooks"
   autofix_prs: false
 ```
