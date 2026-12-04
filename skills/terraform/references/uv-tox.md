@@ -28,6 +28,9 @@ snippets here.
 - Every env that isn't `py3XX` (`dev`, `min`, `docs`, `typecheck`, …) sets
   `base_python`. Reason: without it, the env runs on tox's own Python,
   which can be below `requires-python`.
+- Free-threaded coverage the repo already has (`py3XXt` envs) becomes one
+  `dev-t` env on `dev`'s free-threaded build, with `PYTHONGIL=0` in
+  `set_env`. Add none where the repo has none.
 - `py3XX`: one per minor strictly between `min` and `dev`. `min` and `dev`
   already cover the oldest and newest.
 - `py3XX-pre` (`tox.md`) use `uv-venv-runner` too: they resolve fresh from
@@ -182,5 +185,5 @@ jobs:
       - run: tox run -e ${{ matrix.env }}
 ```
 
-The `py3XX-pre` envs, where there are any, run in `prerelease.yml` with
-`tox run -m pre`, not in this matrix (`ci.md`).
+The `py3XX-pre` envs, where there are any, run in `prerelease.yml`, not in
+this matrix, in the same layout as the test jobs (`ci.md`).
