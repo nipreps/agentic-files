@@ -1,0 +1,102 @@
+# Python support and dependencies
+
+Both tracks. Feeds Goals 1 and 3 and the Merge order section.
+
+## Python support
+
+Classify the project, then take its row:
+
+| Project type                                    | Supported Pythons                                                                                       |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Library                                         | Every CPython release not yet end-of-life (about 5 years after release). Floor: oldest non-EOL release. |
+| Library depending on scientific Python packages | SPEC 0; SPEC 0 + 1 year only where the project says so.                                                 |
+| Reusable application                            | Releases under 3 years old.                                                                             |
+| Script or terminal application                  | Releases under 2 years old.                                                                             |
+
+- Most NiPreps packages depend on numpy, scipy and nibabel: SPEC 0. Reason:
+  the scientific stack drops Pythons on that schedule, so an older floor is
+  untestable at the stack's own floors.
+- **Check dates, don't estimate.** Compare today's date with the release and
+  EOL dates on <https://devguide.python.org/versions/> and the SPEC 0 table.
+  Write the date you checked into the design.
+- A plain library's floor comes from EOL status, not SPEC 0. Dropping
+  faster than its row needs a justifying `pyproject.toml` comment.
+- Applications may drop older Pythons sooner, at the maintainers'
+  discretion.
+- **Changes when:** the repo states its own policy (README, contributing
+  docs, a `pyproject.toml` comment). Floors that happen to match a longer
+  window are not a stated policy.
+- A drop touches `requires-python`, classifiers, the CI matrix, tox
+  `env_list`, the `min` Python pin, and docs naming the version.
+
+## Floors, not pins
+
+- **Core scientific packages** (numpy, scipy, matplotlib, pandas,
+  scikit-image, scikit-learn, …: the SPEC 0 table) get their SPEC 0 floors as
+  of today: the oldest release whose support window has not ended on today's
+  date. Not the quarter's drop list, which names releases weeks before their
+  windows end. Raise any lower floor; keep a higher one.
+- **Other floors stay**, raised only where `min` cannot resolve or run them,
+  and then to the lowest version that works. Reason: a floor is a promise
+  `min` tests; raising it without cause drops users for nothing.
+- Declare every package the code imports directly, even one another
+  dependency pulls in.
+- The manifest (`project.dependencies`, groups, pixi features) states lower
+  bounds only; the lockfile holds exact versions. `==` and `X.Y.*` appear
+  only on each environment's Python. Turn each existing pin into a floor
+  (`X.Y.*` → `>=X.Y`); the lock keeps the version until an update. Reason:
+  pins in the manifest duplicate the lock and stop `min` from testing
+  floors.
+
+**Pitfall: floors that don't resolve.** `nipype >= 1.9` gave 1.9.1 because
+1.9.0 requires `numpy<2`; there is no py313 conda build of `pyyaml` 6.0.1.
+Fix: raise the stated floor to what resolves (`nipype >= 1.9.1`,
+`pyyaml >= 6.0.2`).
+
+## Extras vs dependency groups
+
+Decide **each extra separately**, one line each in the design:
+
+- Only contributors and CI install it (tests, docs, style): it becomes a
+  `[dependency-groups]` entry (`test`, `doc`).
+- Users install it: it stays an extra.
+- Nothing installs it (e.g. a `style` extra for a linter no job runs, a
+  duplicate `docs` beside `doc`): remove it.
+- Alias extras users rely on (`all`) stay, pointing at the extras that
+  remain.
+
+**Reason:** Dependabot treats groups as development dependencies and extras
+as production ones, which decides how it files security updates.
+
+**Changes when:** a consumer installs the extra (e.g. another repo's CI runs
+`pip install pkg[test]`); then it stays, or the consumer moves first.
+
+Find who installs each extra: install docs, CI, Dockerfiles, tox `extras`,
+and consumers (`gh search code 'pkg[extra]'`, the NiPreps org first).
+**Don't decide by import search:** some extras only switch on behavior in a
+dependency and are never imported (duecredit, indexed_gzip).
+
+Groups install with `pip install --group test` (pip >= 25.1), tox
+`dependency_groups` (tox >= 4.22) and `uv sync --group`; pixi includes a
+group as the feature of the same name, so it needs no copy under
+`[tool.pixi.feature.test]`. Rename `tests` to `test` when converting, to
+match the feature.
+
+## Consumers and merge order
+
+Find the repos that depend on this one (`gh search code` for
+`<pkg> @ git+`, `<pkg>>=`, the NiPreps org first) and how: a release floor,
+a git ref, or a lock. Code search needs `gh` auth; without it, read the
+likely consumers' `pyproject.toml` on their default branches
+(`https://raw.githubusercontent.com/nipreps/<repo>/<branch>/pyproject.toml`;
+for a NiPreps library: fMRIPrep, sMRIPrep, NiBabies, MRIQC, dMRIPrep,
+SDCFlows). Then write the Merge order section:
+
+- **Python drop.** A consumer that locks this repo from git and still tests
+  the dropped Python breaks at its next lock (e.g. sMRIPrep dropping 3.12
+  breaks a consumer that locks `smriprep@master` and tests 3.12 in `min`):
+  the consumer drops first, or the break is accepted. A consumer on releases
+  only stops receiving new versions (accepted under SPEC 0).
+- **Pitfall: default-branch renames break consumers pinning `@master`**
+  (fMRIPrep's `niworkflows @ git+…@master` after niworkflows moved to
+  `main`). Fix: the consumer moves its ref first; flag it in the design.
