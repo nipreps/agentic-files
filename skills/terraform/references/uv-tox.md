@@ -79,7 +79,7 @@ UV_INDEX = { replace = "if", condition = "factor.pre", then = "https://pypi.anac
 UV_INDEX_STRATEGY = { replace = "if", condition = "factor.pre", then = "unsafe-best-match", else = "{env:UV_INDEX_STRATEGY:first-index}" }  # uv rejects ""
 
 [tool.tox.env.dev]
-base_python = ["py314"]  # newest supported minor
+base_python = ["py314"]  # newest minor with wheels (python-and-dependencies.md)
 
 [tool.tox.env.min]
 runner = "uv-venv-runner"
