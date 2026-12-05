@@ -34,11 +34,25 @@ never drop `--locked`. Simulate it from a `git clone --depth 1`.
 One Actions `docs.yml`: build from the locked docs env on PRs (upload the
 HTML as an artifact), deploy on the default branch and tags. Keep the
 existing publish layout exactly: versioned directories, `versions.json`,
-inventories, deploy key. Drop CircleCI docs jobs and duplicate or dead
+inventories. Drop CircleCI docs jobs and duplicate or dead
 builds (e.g. a workflow guarded by `repository_owner != 'nipreps'` never
 runs upstream). Run the deploy steps' Python through the docs env. Exemplar:
 sMRIPrep `.github/workflows/docs.yml`. Reason: one build, from the lock,
 which PRs exercise exactly as deploys do.
+
+**The deploy job pushes with `GITHUB_TOKEN`**, never a deploy key: drop any
+`ssh-key:` input, and give that job alone `permissions: contents: write`
+(the workflow stays `contents: read`, `ci.md`). Its checkout keeps
+credentials, with `# zizmor: ignore[artipacked]` on the `with:` line saying
+`git push` needs them and nothing is uploaded. Reason: niworkflows'
+`ssh-key: ${{ secrets.NIPREPS_DEPLOY }}` named a secret that didn't exist,
+so checkout fell back to the token, and the new `contents: read` broke the
+push (nipreps/niworkflows@f102889).
+
+**The build job checks out the full history** (`fetch-depth: 0`), as the
+deploy job does. Reason: a VCS-versioned package (hatch-vcs,
+setuptools-scm) reads its version from the tags, so a shallow clone puts a
+placeholder version in the built docs.
 
 ## Docs dependencies
 

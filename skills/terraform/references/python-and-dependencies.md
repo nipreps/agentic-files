@@ -52,7 +52,8 @@ Classify the project, then take its row:
   get their newest release that supports the `requires-python` floor
   (lookup in `SKILL.md`). Reason: `min` tests the package's floors, not its
   tools'; a tool only has to run on every supported Python, and old ones
-  break on new config (`tox.md`, nested TOML arrays).
+  break on new config (`tox.md`, nested TOML arrays). Their config follows
+  the new floors (Development-tool config).
 - **Exception: packages a group installs to test compatibility with**,
   though the package doesn't depend on them (nilearn, templateflow). They
   follow the runtime rules: SPEC 0 for core scientific packages; other
@@ -73,6 +74,34 @@ Classify the project, then take its row:
 1.9.0 requires `numpy<2`; there is no py313 conda build of `pyyaml` 6.0.1.
 Fix: raise the stated floor to what resolves (`nipype >= 1.9.1`,
 `pyyaml >= 6.0.2`).
+
+## Development-tool config
+
+Config written for older tools stays behind when their floors rise, with
+cruft from before the old floor too. For every tool with config, not only
+pytest (`[tool.pytest.ini_options]`, `[tool.coverage]`, `[tool.mypy]`,
+`[tool.ruff]`, or `pytest.ini`, `setup.cfg`, `.coveragerc`, `mypy.ini`),
+the design lists the edits:
+
+- **Config warnings:** run the tool in the locked dev env and take every
+  warning it prints about its config (pytest `PytestConfigWarning`, ruff
+  deprecated settings, mypy unrecognized options, coverage "Unrecognized
+  option").
+- **Each option the config sets, looked up in the tool's current
+  configuration reference** (those entries only, not the whole docs): drop
+  it where its value is the default at the new floor
+  (`junit_family = "xunit2"`, pytest >= 6); rename a deprecated or aliased
+  name (`xfail_strict` → `strict_xfail`); fold options into one the floor
+  offers (`--strict-config` and `--strict-markers` → `strict = true`,
+  pytest >= 9); take the extending form where an option replaces a default
+  list the config means to keep (ruff `exclude` repeating the defaults →
+  `extend-exclude`). `minversion` becomes the new floor or goes.
+
+Keep settings that are choices, not defaults (`-x`, `filterwarnings`, a
+`norecursedirs` that replaces the default list). Rerun the suite after:
+pytest's `strict` also turns on `strict_parametrization_ids`. Reason: a
+changelog read from the old floor misses cruft older than it, and the
+reference entries for the options in use are a short read.
 
 ## Extras vs dependency groups
 

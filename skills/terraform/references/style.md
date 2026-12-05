@@ -45,10 +45,16 @@ pre-commit.ci, with a `ci:` block:
 
 ```yaml
 ci:
-  autoupdate_schedule: monthly
+  autoupdate_schedule: quarterly
   autoupdate_commit_message: "chore: update pre-commit hooks"
-  autofix_prs: false
+  autofix_prs: false # new configs only
 ```
+
+`autofix_prs: false` goes only in a repo new to pre-commit.ci. Where the
+repo already runs it (a `ci:` block, a pre-commit.ci badge, or
+`pre-commit-ci[bot]` commits in `git log`), keep its autofix setting as it
+is, including an absent key (on). Reason: whether the bot pushes fixes to
+contributors' PRs is the maintainers' call, already made.
 
 Remove the CI lint jobs it replaces. Reason: hook versions update
 themselves, and contributors get checks without a workflow to maintain.
