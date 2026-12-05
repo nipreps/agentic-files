@@ -70,6 +70,7 @@ it to the target repo unasked. If nothing says, ask.
 | Docs host and where it builds; `docs/requirements.txt`                                                                                                                                                                                  | docs                        |
 | How Docker installs the package, which env, wrappers that hard-code container paths                                                                                                                                                     | Docker                      |
 | Pre-commit config, linters and their rules, what new hooks would flag tree-wide (counts)                                                                                                                                                | style                       |
+| Development-tool config (`[tool.pytest.ini_options]`, `[tool.coverage]`, `[tool.mypy]`, `.coveragerc`, …) and the config warnings each tool prints                                                                                      | tool config                 |
 | Tool-gated tests (skip markers on FSL, ANTs, FreeSurfer, …), test-data fetching, suite runtime                                                                                                                                          | CI, gates                   |
 | Contributor docs (`CLAUDE.md`/`AGENTS.md`, CONTRIBUTING, install docs, badges) naming old tools                                                                                                                                         | docs updates                |
 | Default branch name                                                                                                                                                                                                                     | CI triggers, merge order    |
@@ -167,7 +168,8 @@ whom. Otherwise omit the section; the track goes in Intent.>
 ### 1. Python support and floors
 
 <Project type and support-table row; requires-python, classifiers; SPEC 0
-floors for core scientific packages, as of the lookup date; other floors.
+floors for core scientific packages, as of the lookup date; other floors;
+development-tool floors and their config edits.
 Old packaging: the move to [project] (required on uv+tox).>
 
 ### 2. Environments
