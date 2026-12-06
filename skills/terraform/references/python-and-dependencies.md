@@ -82,7 +82,7 @@ Config written for older tools stays behind when their floors rise, with
 cruft from before the old floor too. For every tool with config, not only
 pytest (`[tool.pytest.ini_options]`, `[tool.coverage]`, `[tool.mypy]`,
 `[tool.ruff]`, or `pytest.ini`, `setup.cfg`, `.coveragerc`, `mypy.ini`),
-the design lists the edits:
+the design lists the edits (`docs/conf.py`: `docs.md`):
 
 - **Config warnings:** run the tool in the locked working env (pixi `dev`,
   uv's `.venv`) and take every warning it prints about its config (pytest
