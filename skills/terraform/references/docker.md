@@ -25,8 +25,22 @@ the image holds today.
   `dev` and a separate production stage on the env holding the `production`
   feature (sMRIPrep's `smriprep` env).
 
-Keep other stages (FreeSurfer, AFNI, Workbench copies, TemplateFlow
-prefetch, labels), their base images and their env vars. A TemplateFlow
+**Tool stages** (FreeSurfer, AFNI, Workbench downloads): for each, find
+what runs its commands, in the package and in the dependency workflows it
+builds (fmripost-aroma's `3dTshift` runs in fMRIPrep's `init_bold_stc_wf`):
+
+- Nothing: drop the stage, its env vars and `PATH` entries (fmripost-aroma's
+  Workbench).
+- Something, on the pixi track, where a package on the workspace channels
+  ships the command (lookup in `SKILL.md`): move it to the `conda` feature
+  and drop the stage; the design names any version change.
+- Otherwise keep it (conda-forge's `afni` lacks `3dTshift`).
+
+Reason: tools in the lock reach tests and bare-metal installs too, not only
+the image.
+
+Keep other stages (TemplateFlow prefetch, labels), their base images and
+their env vars. A TemplateFlow
 prefetch stage on its own small image fetches data, not the package's
 environment, so the unlocked-install anti-goal does not cover it. Replace
 micromamba and wheel-building stages; delete `env.yml`. Verify:
