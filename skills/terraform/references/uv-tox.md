@@ -8,7 +8,14 @@ snippets here.
 
 ## Lock and envs
 
-- Commit `uv.lock`. `dev`, `docs` and every `py3XX` run with tox-uv's
+- **No tox `dev` env.** The working env is the `.venv` that `uv sync` makes,
+  from the `dev` group uv installs by default:
+  `dev = [{ include-group = "test" }, "pre-commit", …]` with the repo's
+  other development tools, so `uv run pytest` works there. tox envs are
+  named by Python or task. Reason: on pixi, `dev` is the working env and the
+  test env at once; on uv, `.venv` is the working env, and a tox `dev` would
+  duplicate it.
+- Commit `uv.lock`. `docs` and every `py3XX` run with tox-uv's
   `uv-venv-lock-runner` (`uv sync --locked`) and `dependency_groups`.
   Reason: `uv.lock` is one universal solve that covers every supported
   Python through markers, so each `py3XX` installs the locked versions for
@@ -25,14 +32,14 @@ snippets here.
   Checked 2026-12-04 on nipost: without `deps`, nilearn's floor pulled in
   numpy 2.5.5 and scipy 1.18.1; with it, numpy 2.2.0 and scipy 1.15.0, the
   floors. A package without runtime dependencies needs no `deps`.
-- Every env that isn't `py3XX` (`dev`, `min`, `docs`, `typecheck`, …) sets
+- Every env that isn't `py3XX` (`min`, `docs`, `typecheck`, …) sets
   `base_python`. Reason: without it, the env runs on tox's own Python,
   which can be below `requires-python`.
 - Free-threaded coverage the repo already has (`py3XXt` envs) becomes one
-  `dev-t` env on `dev`'s free-threaded build, with `PYTHONGIL=0` in
-  `set_env`. Add none where the repo has none.
-- `py3XX`: one per minor strictly between `min` and `dev`. `min` and `dev`
-  already cover the oldest and newest.
+  `py3NNt` env on the newest `py3XX`'s free-threaded build, with
+  `PYTHONGIL=0` in `set_env`. Add none where the repo has none.
+- `py3XX`: one per supported minor above `min`'s, up to the newest with
+  wheels (`python-and-dependencies.md`). `min` covers the oldest.
 - `py3XX-pre` (`tox.md`) use `uv-venv-runner` too: they resolve fresh from
   the nightly index. A package with no runtime dependencies gets none.
 - The `py3XX-pre` envs go in the `pre` label, not `env_list`, so a bare
@@ -51,7 +58,7 @@ snippets here.
   ```
 
 The snippet's runners were checked with tox 4.67 (`tox c -k runner`, then
-`tox run --notest`): `dev` and `py312` run `uv sync --locked`, while `min`
+`tox run --notest`): the `py3XX` envs run `uv sync --locked`, while `min`
 and the `pre` envs run `uv pip install --prerelease allow`; `tox l` lists the
 `pre` envs outside `env_list`. Checked 2026-12-04 with tox 4.67.19 and
 tox-uv 1.37.10: `min`'s `deps` (above); with `else = ""`, a caller's
@@ -66,7 +73,7 @@ literal, or `{ replace = "ref", of = ["tool", "tox", "env", "min", "runner"] }`.
 ```toml
 [tool.tox]
 requires = ["tox>=4.42", "tox-uv>=1.37.10"]  # 4.42: factor conditions; tox-uv: the version checked
-env_list = ["dev", "min", "py312", "py313"]
+env_list = ["min", "py312", "py313", "py314"]  # py314: newest minor with wheels
 # One per supported minor plus the next (tox.md); run with `tox run -m pre`
 labels = { pre = ["py311-pre", "py312-pre", "py313-pre", "py314-pre", "py315-pre"] }
 
@@ -80,9 +87,6 @@ pip_pre = { replace = "if", condition = "factor.pre", then = true, else = false 
 [tool.tox.env_run_base.set_env]
 UV_INDEX = { replace = "if", condition = "factor.pre", then = "https://pypi.anaconda.org/scientific-python-nightly-wheels/simple", else = "{env:UV_INDEX:}" }
 UV_INDEX_STRATEGY = { replace = "if", condition = "factor.pre", then = "unsafe-best-match", else = "{env:UV_INDEX_STRATEGY:first-index}" }  # uv rejects ""
-
-[tool.tox.env.dev]
-base_python = ["py314"]  # newest minor with wheels (python-and-dependencies.md)
 
 [tool.tox.env.min]
 runner = "uv-venv-runner"
@@ -180,7 +184,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [dev, min, py312, py313]
+        env: [min, py312, py313, py314]
     steps:
       - uses: actions/checkout@<sha> # vX
         with:

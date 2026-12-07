@@ -254,7 +254,8 @@ report; never weaken the lock to pass":
 
 - `pixi list -e min` / tox `min`: Python and every direct dependency at its
   floor (pixi: numpy-built packages from conda).
-- `min` and `dev` tests pass, with the same pass/fail set as the base.
+- `min` and newest-env (pixi `dev`, uv+tox's last `py3XX`) tests pass,
+  with the same pass/fail set as the base.
 - Docs build without new warnings.
 - `pre-commit run --all-files` passes.
 - `tox c` parses every tox env, and `tox c -m pre` the pre-release envs

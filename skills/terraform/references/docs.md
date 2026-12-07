@@ -72,8 +72,9 @@ saying why.
 
 Update what names old tools or versions: `CLAUDE.md`/`AGENTS.md`,
 CONTRIBUTING, install docs, README and badges (renamed workflows).
-Development setup shows the new commands (`pixi run -e dev test` or
-`tox run -e dev`, the docs build, `pre-commit install`); tox described as
+Development setup shows the new commands (`pixi run -e dev test`; on
+uv+tox, `uv sync` and `uv run pytest` for daily work and `tox run` for the
+matrix; the docs build, `pre-commit install`); tox described as
 pre-release only on the pixi track; a pip alternative uses
 `pip install -e . --group test`. Where the repo adds a changelog fragment
 per change (scriv `changelog.d/`, towncrier `newsfragments/`), add one in

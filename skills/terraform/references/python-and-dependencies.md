@@ -28,17 +28,18 @@ Classify the project, then take its row:
   window are not a stated policy.
 - A drop touches `requires-python`, classifiers, the CI matrix, tox
   `env_list`, the `min` Python pin, and docs naming the version.
-- **`dev` runs on the newest minor where every compiled dependency has
-  wheels.** Settle it in the survey: in `uv.lock`, every package with
-  `cpXY` wheels needs the newest minor's tag (nipost's h5py had `cp314` but
-  no `cp315`); without a lock, resolve for that Python
-  (`uv pip compile --python-version 3.X`) and check the compiled packages'
-  wheels on PyPI. Not `--only-binary :all:`, which also rejects sdist-only
-  pure-Python packages. If one lacks them, `dev` takes the newest minor
-  that has them, with a comment naming the package, and the `py3XX` envs
-  are the minors strictly between `min` and that `dev`. The newer minor
-  stays in `requires-python` and the classifiers. Reason: a builder who
-  finds this mid-build reworks the env list and CI matrix the design fixed.
+- **The newest test env (pixi `dev`, the last uv+tox `py3XX`) runs on the
+  newest minor where every compiled dependency has wheels.** Settle it in
+  the survey: in `uv.lock`, every package with `cpXY` wheels needs the
+  newest minor's tag (nipost's h5py had `cp314` but no `cp315`); without a
+  lock, resolve for that Python (`uv pip compile --python-version 3.X`) and
+  check the compiled packages' wheels on PyPI. Not `--only-binary :all:`,
+  which also rejects sdist-only pure-Python packages. If one lacks them,
+  that env takes the newest minor that has them, with a comment naming the
+  package, and the other `py3XX` envs are the minors strictly between `min`
+  and it. The newer minor stays in `requires-python` and the classifiers.
+  Reason: a builder who finds this mid-build reworks the env list and CI
+  matrix the design fixed.
 
 ## Floors, not pins
 
@@ -83,10 +84,10 @@ pytest (`[tool.pytest.ini_options]`, `[tool.coverage]`, `[tool.mypy]`,
 `[tool.ruff]`, or `pytest.ini`, `setup.cfg`, `.coveragerc`, `mypy.ini`),
 the design lists the edits:
 
-- **Config warnings:** run the tool in the locked dev env and take every
-  warning it prints about its config (pytest `PytestConfigWarning`, ruff
-  deprecated settings, mypy unrecognized options, coverage "Unrecognized
-  option").
+- **Config warnings:** run the tool in the locked working env (pixi `dev`,
+  uv's `.venv`) and take every warning it prints about its config (pytest
+  `PytestConfigWarning`, ruff deprecated settings, mypy unrecognized
+  options, coverage "Unrecognized option").
 - **Each option the config sets, looked up in the tool's current
   configuration reference** (those entries only, not the whole docs): drop
   it where its value is the default at the new floor
