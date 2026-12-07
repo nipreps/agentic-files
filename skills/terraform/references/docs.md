@@ -68,6 +68,47 @@ wheel for the newest Python). Fix: add the `conda` feature to `docs`, or
 pin the docs env's Python to the newest minor with wheels, with a comment
 saying why.
 
+## Sphinx config
+
+`docs/conf.py` follows the `doc` floors, as other tool config does
+(`python-and-dependencies.md`). The design lists its edits:
+
+- **Extensions built into Sphinx at the floor:** load the built-in and drop
+  the package from `doc` (`sphinxcontrib-apidoc` → `sphinx.ext.apidoc`,
+  Sphinx >= 8.2; `sphinxcontrib-napoleon` → `sphinx.ext.napoleon`).
+  Built-in apidoc always writes `api/modules.rst`; link it from a toctree or
+  add it to `exclude_patterns`, or `-W` fails.
+- **Extensions nothing uses:** `ifconfig` without `.. ifconfig::`,
+  `coverage` without a `-b coverage` run, `githubpages` off gh-pages. Keep
+  `doctest` wherever docs or docstrings show `>>>` examples, directives or
+  not. If `sphinx-build -b doctest` fails, that goes under "Left to the
+  builder".
+- **`autodoc_mock_imports`:** keep a module only where the locked docs env
+  lacks it, or its import is slow or has side effects (time it in that env
+  with a clean `HOME`). Reason: the docs env installs the package's
+  dependencies, so most mocks are left from unlocked builds, and a mock
+  hides real signatures.
+- **Intersphinx:** build with `-n` and count links per site in the built
+  HTML. Map each project unresolved references point to, drop inventories
+  that resolve nothing, fix docstring references with wrong paths, and list
+  what stays unresolved in the design instead of in `nitpick_ignore`.
+  Reason: an unmapped project leaves dead links, and an unused inventory is
+  a fetch that fails a `-W` build when its site is down.
+- **Defaults, old names, dead references:** drop options at their default
+  (`pygments_style = None`; `master_doc`, renamed `root_doc`, default
+  `index`), settings for extensions not loaded (`scv_*`), paths that don't
+  exist (`templates_path`), and fallbacks for Pythons below
+  `requires-python` (`importlib_metadata`).
+- **Static assets:** read each file `html_js_files` and `html_css_files`
+  load, and drop those that need what the theme doesn't ship (jQuery, gone
+  since Sphinx 6), then `html_static_path` if it empties. On gh-pages, a
+  version switcher fed by `versions.json` is live unless its template or
+  DOM hook is missing.
+
+Gate: build with `-W` before and after, then diff the `api/` pages and the
+HTML with asset hashes (`?v=…`) stripped. Any difference beyond assets
+removed on purpose: stop and report.
+
 ## Contributor docs
 
 Update what names old tools or versions: `CLAUDE.md`/`AGENTS.md`,
