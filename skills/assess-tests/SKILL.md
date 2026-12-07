@@ -28,14 +28,15 @@ A test is **performative** if it:
 - Verifies a guard clause (e.g. "None input doesn't crash", "no-op when flag is False")
 - Restates how a built-in works (e.g. "dict.get returns default", "list.append adds item")
 - Checks a trivial return value with no surrounding context (e.g. `assert foo() is None`)
-- Duplicates coverage already present in another test via a different entry point
+- Repeats another test's assertion — the same property on the same kind of input — via a different entry point
 
 A test is **real** if it:
 - Exercises a meaningful interaction between components
 - Would catch a real regression that a code author might plausibly introduce
 - Tests the contract from the caller's perspective, not the implementation's perspective
+- Asserts a mathematical identity or invariant the result must satisfy (invariance under a transform, a closed form for a simple input, agreement with an independent method). Each identity is a separate derivation of the right answer, so it does not duplicate a test that checks the same code through a different derivation
 
-**When in doubt:** ask "if I deleted this test and introduced a realistic bug, would this test be the one to catch it?" If the answer is "probably not — another test would catch it first", it's performative.
+**When in doubt:** ask "if I deleted this test and introduced a realistic bug, would this test be the one to catch it?" If the answer is "probably not — another test asserting the same property would catch it first", it's performative.
 
 ## Criterion 2: Name length
 
