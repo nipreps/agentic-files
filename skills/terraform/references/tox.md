@@ -17,8 +17,8 @@ Drop envs nothing runs (e.g. `build`/`publish` envs when CI builds with
 
 - **Test splits stay as the repo has them** (unit/integration, fast/slow,
   by marker, `-k` or path), on the envs that run them today: nipost's
-  integration tests on `dev` and `min` became `dev-integration` and
-  `min-integration`.
+  integration tests on its newest env and `min` became `py314-integration`
+  and `min-integration`.
 - **tox-gh-actions goes**, with its `[gh-actions]` mapping. CI names each
   env (`tox run -e`, `ci.md`).
 
@@ -34,9 +34,9 @@ it resolves at all. They run in a weekly
 opens an issue on failure; workflow details in `ci.md`.
 
 The `pre` envs cover the test splits the locked envs run. A split that runs
-only on some locked envs gets one `pre` env on `dev`'s Python (nipost:
-`py314-pre-integration` beside `dev-integration`). Reason: an upcoming
-release can break the slow tests alone.
+only on some locked envs gets one `pre` env on the newest test env's
+Python (nipost: `py314-pre-integration` beside `py314-integration`).
+Reason: an upcoming release can break the slow tests alone.
 
 Reason: these must resolve fresh every run. On the pixi track, pixi cannot
 leave an environment out of `pixi.lock`, and `pixi lock --check` fails when

@@ -64,6 +64,9 @@ scikit-learn = ">=1.5"
   `"*"` lets conda go below it. Pure-Python PyPI dependencies stay out.
 - A container environment (`production` + a container feature + `conda`)
   exists only where the repo already splits a production image (`docker.md`).
+- `dev` is also the working env (`pixi shell -e dev`); add no separate
+  development env. Reason: the working and test envs aren't distinct, and a
+  duplicate env costs disk.
 - `dev` may need its own feature with `python = ">=3.NN"` (newest minor):
   unconstrained, pixi can pick an older Python (niworkflows got 3.13).
 - Test tasks in the `test` feature; a docs task in `doc` taking the output
