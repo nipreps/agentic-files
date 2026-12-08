@@ -79,10 +79,12 @@ saying why.
   Built-in apidoc always writes `api/modules.rst`; link it from a toctree or
   add it to `exclude_patterns`, or `-W` fails.
 - **Extensions nothing uses:** `ifconfig` without `.. ifconfig::`,
-  `coverage` without a `-b coverage` run, `githubpages` off gh-pages. Keep
-  `doctest` wherever docs or docstrings show `>>>` examples, directives or
-  not. If `sphinx-build -b doctest` fails, that goes under "Left to the
-  builder".
+  `coverage` unless CI runs `-b coverage`, and with it any Makefile target
+  running `-b coverage` (it fails without the extension, and a check CI
+  doesn't run checks nothing), `githubpages` off gh-pages.
+  Keep `doctest` wherever docs or docstrings show `>>>` examples,
+  directives or not. If `sphinx-build -b doctest` fails, that goes under
+  "Left to the builder".
 - **`autodoc_mock_imports`:** keep a module only where the locked docs env
   lacks it, or its import is slow or has side effects (time it in that env
   with a clean `HOME`). Reason: the docs env installs the package's
