@@ -79,9 +79,9 @@ saying why.
   Built-in apidoc always writes `api/modules.rst`; link it from a toctree or
   add it to `exclude_patterns`, or `-W` fails.
 - **Extensions nothing uses:** `ifconfig` without `.. ifconfig::`,
-  `coverage` unless CI runs `-b coverage`, and with it any Makefile target
-  running `-b coverage` (it fails without the extension, and a check CI
-  doesn't run checks nothing), `githubpages` off gh-pages.
+  `coverage` unless CI runs `-b coverage` (a check CI doesn't run checks
+  nothing; the `sphinx-quickstart` Makefile's `-b coverage` target is no
+  evidence, and stays as generated), `githubpages` off gh-pages.
   Keep `doctest` wherever docs or docstrings show `>>>` examples,
   directives or not. If `sphinx-build -b doctest` fails, that goes under
   "Left to the builder".
