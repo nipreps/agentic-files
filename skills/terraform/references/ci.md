@@ -56,10 +56,20 @@ workflow's:
   `tox run -m pre`. Reason: a suite fast enough to run every locked env in
   one job is fast enough to run every `pre` env in one.
 
-On any failure it opens or updates an issue from `.github/workflow_failure.md`
-(e.g. `JasonEtco/create-an-issue`), so the job needs `issues: write`.
-Scheduled runs notify only the workflow's author otherwise. Replace inline
-issue scripts with this, for uniformity across repos.
+On any failure, a separate `report` job (`needs: test`,
+`if: ${{ failure() }}`, `runs-on: ubuntu-slim`, `permissions: issues: write`)
+opens or updates an issue from `.github/workflow_failure.md` (e.g.
+`JasonEtco/create-an-issue`). The test job keeps the workflow's read-only
+permissions and needs no step that re-fails it. Exemplar: sdcflows
+`prerelease.yml` (nipreps/sdcflows#581). Reason: the jobs running nightly
+wheels get no write access, and a run updates the issue once, not once per
+failed env. Scheduled runs notify only the workflow's author otherwise.
+Replace inline issue scripts with this, for uniformity across repos.
+
+**Pitfall: "has no usable .tox-info.json"** after `tox c`. tox-uv 1.39.0 and
+1.39.1 create env directories during `tox c` that tox >= 4.68.4 refuses to
+run in. Upgrade tox-uv (fixed in 1.39.2); don't reorder `tox c` steps or add
+`--recreate`.
 
 ## sdist job
 
